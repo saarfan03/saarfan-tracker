@@ -316,7 +316,7 @@ input[type=file]{display:none}
 <div id="dashboard" class="page active">
   <div id="quote-display" class="qb"></div>
   <div id="start-75-banner" style="display:none;margin-bottom:8px">
-    <button onclick="start75Hard()" style="width:100%;padding:11px;background:linear-gradient(135deg,rgba(201,168,76,.15),rgba(224,40,46,.1));border:1px solid rgba(201,168,76,.35);border-radius:10px;color:var(--gold);font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;letter-spacing:.3px">⚡ Start 75 Hard from today</button>
+    <button onclick="start75Hard()" style="width:100%;padding:11px;background:linear-gradient(135deg,rgba(201,168,76,.15),rgba(224,40,46,.1));border:1px solid rgba(201,168,76,.35);border-radius:10px;color:var(--gold);font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;letter-spacing:.3px" id="start-75-btn">⚡ Start 75 Hard from today</button>
   </div>
   <div class="desktop-grid">
     <div class="card desktop-full" style="border-color:rgba(43,127,212,0.35)">
@@ -343,7 +343,7 @@ input[type=file]{display:none}
     <div class="card desktop-full" id="sevfive-card" style="border-color:rgba(201,168,76,0.4);display:none">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
         <div>
-          <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin-bottom:2px">75 Hard</div>
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin-bottom:2px" id="sevfive-title">75 Hard</div>
           <div id="sevfive-day" style="font-size:24px;font-weight:800;color:var(--text);line-height:1">Day 0</div>
         </div>
         <div style="text-align:right">
@@ -363,6 +363,7 @@ input[type=file]{display:none}
       <div style="display:flex;justify-content:space-between;align-items:center">
         <div id="sevfive-streak" style="font-size:11px;color:var(--text3)"></div>
         <div style="display:flex;gap:6px;align-items:center">
+          <button onclick="editChallengeDays()" style="font-size:10px;color:var(--text3);background:transparent;border:1px solid var(--border);border-radius:6px;padding:3px 8px;cursor:pointer;font-family:inherit">Edit length</button>
           <button onclick="edit75HardStart()" style="font-size:10px;color:var(--text3);background:transparent;border:1px solid var(--border);border-radius:6px;padding:3px 8px;cursor:pointer;font-family:inherit">Edit start</button>
           <button onclick="reset75Hard()" style="font-size:10px;color:var(--text3);background:transparent;border:1px solid var(--border);border-radius:6px;padding:3px 8px;cursor:pointer;font-family:inherit">Reset</button>
         </div>
@@ -676,7 +677,7 @@ input[type=file]{display:none}
     </div>
     <div class="card" id="sf-table-card" style="display:none">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-        <span class="ct" style="margin:0">🔥 75 Hard — Full Progress</span>
+        <span class="ct" style="margin:0" id="sf-table-title">🔥 75 Hard — Full Progress</span>
         <span id="sf-table-overall" style="font-size:13px;font-weight:800"></span>
       </div>
       <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
@@ -876,6 +877,11 @@ async function loadFromCloud(){
       lsSet('_ts_'+row.key, cloudTs||Date.now());
       if(rm[row.key]){ S[rm[row.key]]=v; changed=true; }
       if(row.key==='tasks_v4'&&v&&v.tasks){ T=v; lsSet('tasks_v4',T); changed=true; }
+      if(row.key==='challenge_days'&&v){
+        var cdDirty=lsGet('_dirty_challenge_days',0);
+        var cdLocalTs=lsGet('_ts_challenge_days',0)||0;
+        if(!cdDirty && cdLocalTs<=cloudTs){ lsSet('_challenge_days',v); lsSet('_ts_challenge_days',cloudTs); changed=true; }
+      }
       if(row.key==='75hard_start'&&v){
         var sfDirty=lsGet('_dirty_75hard_start',0);
         var sfLocalTs=lsGet('_ts_75hard_start',0)||0;
@@ -888,6 +894,7 @@ async function loadFromCloud(){
       if(inv[rk]) sbSet(rk, S[inv[rk]]).catch(function(){});
       else if(rk==='tasks_v4') sbSet('tasks_v4', T).catch(function(){});
       else if(rk==='75hard_start'){ var sd=lsGet('_75hard_start',null); if(sd) sbSet('75hard_start', sd).catch(function(){}); }
+      else if(rk==='challenge_days'){ sbSet('challenge_days', getChallengeDays()).catch(function(){}); }
     });
     if(changed){ renderAll(); renderTasks(); }
   }catch(e){}
@@ -1818,6 +1825,8 @@ async function manualSync(){
       lsSet('_ts_75hard_start', Date.now()); // stamp so pull doesn't immediately overwrite
       pushes.push(sbSet('75hard_start',sf).catch(e=>console.warn('Sync fail: 75hard',e)));
     }
+    lsSet('_ts_challenge_days', Date.now());
+    pushes.push(sbSet('challenge_days', getChallengeDays()).catch(e=>console.warn('Sync fail: days',e)));
     await Promise.all(pushes);
     if(btn){btn.textContent='✓ Synced!';btn.style.color='var(--green)';}
     // After pushing, refresh from cloud for any keys we don't have locally
@@ -2402,17 +2411,48 @@ function toggleSFHabit(key, type){
 
 function sf_coreHabits(){ return SF_HABITS.filter(h=>h.core); }
 
+// Dot colour thresholds - tune these two numbers to make it harder or easier.
+// GREEN needs everything. AMBER is any day where you did at least this share.
+const SCORE_AMBER_SHARE = 0.5;   // 0.5 = half or more of the core habits
+
 function getDayScore75(d){
-  // Returns: 'green' (perfect), 'amber' (missed 1), 'red' (missed 2+), 'grey' (future)
+  // 'green' = perfect, 'amber' = half or more done, 'red' = under half, 'grey' = future
   if(d > td()) return 'grey';
-  const core = sf_coreHabits();
-  const missed = core.filter(h=>!h.fn(d)).length;
-  if(missed===0) return 'green';
-  if(missed===1) return 'amber';
+  const core  = sf_coreHabits();
+  const total = core.length;
+  if(!total) return 'grey';
+  const done  = core.filter(h=>h.fn(d)).length;
+  if(done === total) return 'green';
+  if(done >= Math.ceil(total * SCORE_AMBER_SHARE)) return 'amber';
   return 'red';
 }
 
 function get75HardStart(){ return lsGet('_75hard_start', null); }
+
+// ── Challenge length (editable: 30 Hard, 75 Hard, anything) ──
+const CHALLENGE_DEFAULT_DAYS = 75;
+function getChallengeDays(){
+  var n = parseInt(lsGet('_challenge_days', CHALLENGE_DEFAULT_DAYS), 10);
+  return (n > 0 && n <= 365) ? n : CHALLENGE_DEFAULT_DAYS;
+}
+function challengeName(){ return getChallengeDays() + ' Hard'; }
+function saveChallengeDays(n){
+  lsSet('_challenge_days', n);
+  lsSet('_ts_challenge_days', Date.now());
+  lsSet('_dirty_challenge_days', 1);
+  var url = lsGet('_sb_url','')||SB_URL, key = lsGet('_sb_key','')||SB_KEY;
+  if(url && key) sbSet('challenge_days', n).catch(function(){});
+}
+function editChallengeDays(){
+  var cur = getChallengeDays();
+  var v = prompt('How many days is the challenge?\n\n(e.g. 30, 60, 75 \u2014 your logged habits are never deleted)', cur);
+  if(v === null) return;
+  var n = parseInt(String(v).trim(), 10);
+  if(!(n > 0 && n <= 365)){ alert('Enter a number between 1 and 365.'); return; }
+  saveChallengeDays(n);
+  renderDashboard();
+  if(typeof renderSF75Table === 'function') renderSF75Table();
+}
 
 function start75Hard(){
   const d = td();
@@ -2424,7 +2464,7 @@ function start75Hard(){
 }
 
 function reset75Hard(){
-  if(!confirm('Are you sure you want to restart 75 Hard?\n\nYour start date will reset to today. All your habit history stays intact.')) return;
+  if(!confirm('Are you sure you want to restart '+challengeName()+'?\n\nYour start date will reset to today. All your habit history stays intact.')) return;
   const d = td();
   lsSet('_75hard_start', d);
   lsSet('_ts_75hard_start', Date.now()); lsSet('_dirty_75hard_start',1);
@@ -2453,17 +2493,24 @@ function render75Hard(){
   const banner = document.getElementById('start-75-banner');
   if(!startDate){
     card.style.display='none';
-    if(banner) banner.style.display='block';
+    if(banner){
+      banner.style.display='block';
+      const bb = document.getElementById('start-75-btn');
+      if(bb) bb.textContent = '\u26A1 Start ' + challengeName() + ' from today';
+    }
     return;
   }
   if(banner) banner.style.display='none';
   card.style.display='block';
+  const titleEl = document.getElementById('sevfive-title');
+  if(titleEl) titleEl.textContent = challengeName();
 
   const today = td();
   const start = new Date(startDate+'T00:00:00');
   const now   = new Date(today+'T00:00:00');
   const dayNum = Math.floor((now-start)/(1000*60*60*24)) + 1;
-  const clampedDay = Math.min(dayNum, 75);
+  const TOTAL = getChallengeDays();
+  const clampedDay = Math.min(dayNum, TOTAL);
 
   // Count days where all core habits were done
   const days = [];
@@ -2473,11 +2520,18 @@ function render75Hard(){
   }
   const pastDays = days.filter(d=>d<=today);
   const completedDays = pastDays.filter(d=>getDayScore75(d)==='green').length;
-  const pct = Math.round((clampedDay/75)*100);
+  const pct = Math.round((clampedDay/TOTAL)*100);
 
   // Day label
   const dayEl = document.getElementById('sevfive-day');
-  if(dayEl) dayEl.textContent = clampedDay>75?'Complete 🏆':'Day '+clampedDay+' of 75';
+  if(dayEl){
+    if(dayNum < 1){
+      const until = 1 - dayNum;
+      dayEl.textContent = until===1 ? 'Starts tomorrow' : 'Starts in '+until+' days';
+    } else {
+      dayEl.textContent = dayNum>TOTAL ? 'Complete 🏆' : 'Day '+clampedDay+' of '+TOTAL;
+    }
+  }
 
   // Progress bar & pct
   const barEl = document.getElementById('sevfive-bar');
@@ -2489,13 +2543,14 @@ function render75Hard(){
   const dotsEl = document.getElementById('sevfive-dots');
   if(dotsEl){
     let dotsHtml = '';
-    for(let i=0;i<75;i++){
+    const dotPx = TOTAL<=30 ? 16 : TOTAL<=50 ? 13 : 10;
+    for(let i=0;i<TOTAL;i++){
       const d = new Date(start); d.setDate(d.getDate()+i);
       const dStr = localDate(d);
       const score = getDayScore75(dStr);
       const colors = {green:'#3daa4c',amber:'#d4851a',red:'#e0282e',grey:'#282828'};
       const tooltip = dStr===today?'Today':new Date(dStr+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
-      dotsHtml += `<div title="${tooltip}: Day ${i+1}" style="width:10px;height:10px;border-radius:2px;background:${colors[score]||'#282828'};flex-shrink:0;opacity:${score==='grey'?0.3:1}"></div>`;
+      dotsHtml += `<div title="${tooltip}: Day ${i+1}" style="width:${dotPx}px;height:${dotPx}px;border-radius:2px;background:${colors[score]||'#282828'};flex-shrink:0;opacity:${score==='grey'?0.3:1}"></div>`;
     }
     dotsEl.innerHTML = dotsHtml;
   }
@@ -2814,12 +2869,15 @@ function renderSF75Table(){
     reading:'5pg', biz:'2h work'
   };
 
-  // Build all 75 day rows
+  // Build all challenge-day rows
+  const TOTAL = getChallengeDays();
+  const tEl = document.getElementById('sf-table-title');
+  if(tEl) tEl.textContent = '\uD83D\uDD25 ' + challengeName() + ' \u2014 Full Progress';
   let totalPossible = 0, totalDone = 0;
   const colTotals = {}; cols.forEach(h=>{ colTotals[h.key]={done:0,poss:0}; });
   const rows = [];
 
-  for(let i=0;i<75;i++){
+  for(let i=0;i<TOTAL;i++){
     const d = new Date(start); d.setDate(d.getDate()+i);
     const dStr = localDate(d);
     const isFuture = dStr > today;
@@ -3204,6 +3262,20 @@ function renderAll(){
 })();
 
 // Always ensure hardcoded Supabase keys are in localStorage
+// ── One-time switch to 30 Hard starting Mon 30 Nov 2026 ──
+// Only changes the challenge length + start date. No habit, prayer,
+// business, food or task data is read or written here.
+(function switchTo30Hard(){
+  if(lsGet('_switch_30hard_v1')) return;
+  lsSet('_challenge_days', 30);
+  lsSet('_ts_challenge_days', Date.now());
+  lsSet('_dirty_challenge_days', 1);
+  lsSet('_75hard_start', '2026-11-30');
+  lsSet('_ts_75hard_start', Date.now());
+  lsSet('_dirty_75hard_start', 1);
+  lsSet('_switch_30hard_v1', true);
+})();
+
 if(typeof SB_URL!=='undefined'&&SB_URL) lsSet('_sb_url',SB_URL);
 if(typeof SB_KEY!=='undefined'&&SB_KEY) lsSet('_sb_key',SB_KEY);
 
@@ -3220,6 +3292,7 @@ function retryPendingPushes(){
   });
   if(lsGet('_pending_tasks_v4',0)||lsGet('_dirty_tasks_v4',0)) sbSet('tasks_v4', T).catch(function(){});
   if(lsGet('_dirty_75hard_start',0)){ var sd=lsGet('_75hard_start',null); if(sd) sbSet('75hard_start', sd).catch(function(){}); }
+  if(lsGet('_dirty_challenge_days',0)||lsGet('_pending_challenge_days',0)){ sbSet('challenge_days', getChallengeDays()).catch(function(){}); }
 }
 document.addEventListener('visibilitychange', function(){
   if(!document.hidden){
