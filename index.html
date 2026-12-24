@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v19 -->
+<!-- v20 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -602,17 +602,16 @@ body.locked>*:not(#login){visibility:hidden!important}
 #pm-cal .cs{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.5);max-height:calc(var(--u)*6);overflow-y:auto;scrollbar-width:none}
 #pm-cal .ce{border:1px solid var(--border2);border-radius:10px;padding:.45em .8em;background:var(--bg2)}
 #pm-cal .ce.now{border-color:var(--gold)}#pm-cal .ce.hard{border-color:rgba(224,40,46,.7)}
-#cal-page{max-width:1000px;margin:0 auto;font-size:15px}
+#cal-page{max-width:1240px;margin:0 auto;font-size:15px}
 #cal-page button{font-family:inherit;color:var(--text);background:none;border:1px solid var(--border2);border-radius:9px;padding:8px 13px;font-size:14px;font-weight:600;cursor:pointer}
 #cal-page button:disabled{opacity:.35;cursor:default}
 #cal-page button:focus-visible,#cal-page input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #cal-page .ch{display:flex;align-items:center;gap:8px;margin-bottom:14px}
 #cal-page h2{font-size:22px;font-weight:800;margin-right:auto}
-#cal-page .cd{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;padding:14px;border-radius:12px;background:var(--bg2);border:1px solid var(--border);margin-bottom:8px}
-#cal-page .cd.today{border-color:var(--gold)}#cal-page .cd.gone{opacity:.55}
-#cal-page .cw b{display:block;font-size:18px}#cal-page .cw span{font-size:13px;color:var(--text3)}
+#cal-page .cd{padding:16px 18px;border-radius:14px;background:var(--bg2);border:1px solid var(--border);margin-top:14px}
+#cal-page .cd h3{font-size:1.1em;margin-bottom:12px}
 #cal-page .cl{display:flex;flex-direction:column;gap:9px;justify-content:center;min-width:0}
-#cal-page .ce{border-left:3px solid var(--gold);padding-left:10px}
+#cal-page .ce{border-left:4px solid var(--k,var(--gold));padding-left:10px}
 #cal-page .ct2 button:first-child{flex:0 0 22px;width:22px;height:22px;padding:0;border:2px solid var(--border2);border-radius:50%}
 #cal-page .ct2 .lk{margin-left:auto;border:none;color:var(--text3);font-size:13px;white-space:nowrap;padding:6px 4px}
 #cal-page .ct2.hard .lk{color:#ff7b7b}
@@ -621,8 +620,39 @@ body.locked>*:not(#login){visibility:hidden!important}
 #cal-page .cc h3{font-size:18px;margin-bottom:6px}#cal-page .cc label{display:block;margin:12px 0 5px;color:var(--text2)}
 #cal-page .cc input{width:100%;padding:12px;font-size:16px;border-radius:10px;border:1.5px solid var(--border2);background:var(--bg3);color:var(--text);margin-bottom:10px}
 #cal-page .cc #cal-go{background:var(--red);border-color:var(--red);color:#fff;padding:12px 22px}#cal-msg{color:#ff8a8a;margin-top:8px;min-height:22px}
-body.pm #cal-page{font-size:19px}body.pm #cal-page .cd{grid-template-columns:110px minmax(0,1fr);padding:18px}
-@media(max-width:600px){#cal-page .cd{grid-template-columns:58px minmax(0,1fr);gap:10px}#cal-page .ce{flex-wrap:wrap;gap:1px 10px}#cal-page .ce b{flex:0 0 100%;font-size:13px}#cal-page h2{font-size:19px}}
+body.pm #cal-page{font-size:19px}
+
+#cal-page{--r:46px}body.pm #cal-page{--r:68px}
+.k0{--k:#C9A84C}.k1{--k:#5B9BE6}.k2{--k:#4CB782}.k3{--k:#A78BFA}.k4{--k:#E8825A}.k5{--k:#E573A7}
+#cal-page .cv{display:flex;margin-right:6px}#cal-page .cv button:first-child{border-radius:9px 0 0 9px}#cal-page .cv button:last-child{border-radius:0 9px 9px 0;border-left:0}
+#cal-page .cv [aria-pressed=true]{background:var(--text);color:#111;border-color:var(--text)}
+#cal-page .cg,#cal-page .cm{border:1px solid var(--border);border-radius:16px;background:var(--bg2);overflow:hidden}
+.cgh,.cga,.cgb{display:grid;grid-template-columns:52px repeat(var(--n),minmax(0,1fr))}
+#cal-page .cgh button{border:0;border-radius:0;padding:12px 2px 10px;color:var(--text3);font-size:.85em;text-align:center}
+#cal-page .cgh b{display:flex;align-items:center;justify-content:center;width:1.8em;height:1.8em;margin:4px auto 0;font-size:1.5em;color:var(--text);border-radius:50%}
+#cal-page .cgh .today b,#cal-page .cmb .today>b{background:var(--red);color:#fff}
+#cal-page .cgh [aria-pressed=true]:not(.today) b{box-shadow:inset 0 0 0 2px var(--border2)}
+.cga{border-bottom:1px solid var(--border2)}.cga>div{padding:0 3px 8px;display:flex;flex-direction:column;gap:3px;min-width:0;cursor:pointer}
+.cxb,.ck{display:block;min-width:0;overflow:hidden;font-size:12.5px;line-height:1.3;border-radius:6px;padding:3px 6px;text-align:left;font-weight:600}
+.cxb{background:color-mix(in srgb,var(--k) 26%,#141414);border-left:3px solid var(--k);color:#fff}
+.ck{color:var(--text2);border:1px solid var(--border2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;padding:2px 6px}.ck.hard{border-color:#E0282E;color:#ff9c9c}
+.cga .cxb{white-space:nowrap;text-overflow:ellipsis}.cga em,.cmb em{font-style:normal;font-size:12px;color:var(--text3);padding-left:4px}
+.cgb{position:relative;height:calc(var(--r)*var(--h));margin-top:0}
+.cgt{position:relative}.cgt span{position:absolute;right:8px;transform:translateY(-50%);font-size:12px;color:var(--text3)}
+.cgc{position:relative;border-left:1px solid var(--border);cursor:pointer;background:repeating-linear-gradient(to bottom,var(--border) 0 1px,transparent 1px var(--r))}
+.cgc.today{background-color:rgba(224,40,46,.05)}
+.cgc .cxb{position:absolute;margin-left:2px;padding:2px 6px}.cgc .cxb b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cgc .cxb small{color:rgba(255,255,255,.75);font-size:.88em;font-weight:500}.cgc .cxb.past{opacity:.5}
+.cgc u{position:absolute;left:0;right:0;border-top:2px solid var(--red)}.cgc u:before{content:'';position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+.cmh,.cmb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.cmh span{padding:10px 0;text-align:center;font-size:.85em;color:var(--text3)}
+#cal-page .cmb button{border:0;border-top:1px solid var(--border);border-radius:0;min-height:112px;padding:6px 4px;display:flex;flex-direction:column;gap:3px;align-items:stretch;text-align:left;min-width:0}
+#cal-page .cmb button:not(:nth-child(7n+1)){border-left:1px solid var(--border)}
+.cmb button>b{align-self:center;width:1.9em;height:1.9em;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:15px}
+.cmb .out{opacity:.35}#cal-page .cmb [aria-pressed=true]{background:rgba(255,255,255,.07)}
+.cmb .cxb,.cmb .ck{display:block;white-space:nowrap;text-overflow:ellipsis;font-size:12px;padding:2px 5px}.cmb .cxb i{font-style:normal;opacity:.75;font-weight:500}
+body.pm .cxb,body.pm .ck{font-size:15px}body.pm #cal-page .cmb button{min-height:168px}body.pm .cmb .cxb,body.pm .cmb .ck{font-size:13.5px}body.pm .cgh,body.pm .cga,body.pm .cgb{grid-template-columns:64px repeat(var(--n),minmax(0,1fr))}body.pm .cgt span{font-size:14px}
+@media(max-width:699px){#cal-page .ch{flex-wrap:wrap}#cal-page h2{flex:0 0 100%;font-size:21px}#cal-page .cv{margin-right:auto}
+#cal-page .cmb button{min-height:58px;padding:5px 2px;flex-flow:row wrap;justify-content:center;align-content:flex-start;gap:3px}.cmb button>b{flex:0 0 1.9em;margin:0 30%}.cmb .cxb,.cmb .ck{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:var(--k,#8a8a8a);font-size:0}.cmb .ck.hard{background:#E0282E}.cmb em{display:none}
+#cal-page .ce{flex-wrap:wrap;gap:1px 10px}#cal-page .ce b{flex:0 0 100%;font-size:13px}}
 </style>
 </head>
 <body style="background:#0A0A0A !important;background-color:#0A0A0A !important">
@@ -1472,7 +1502,7 @@ function showPage(id,btn){
   if(id==='prayers')fetchPrayerTimes();
   if(id==='review')renderWeeklyReview();
   if(id==='settings')renderSettings();
-  if(id==='calendar'){_calWeek=0;drawCal();}
+  if(id==='calendar'){_calAt=_calSel=td();drawCal();}
   pmQueue();
 }
 function showReflectTab(tab,btn){
@@ -4362,8 +4392,8 @@ return module.exports.default||module.exports;})();
 
 // ── Google Calendar (view only) ──
 // The private link lives in the database behind your login (calendar.sql), never in this file.
-const CAL_EVERY=10*60000, CAL_BACK=14, CAL_AHEAD=60;
-let _cal=lsGet('_cal',null), _calState='', _calBusy=false, _calWeek=0;
+const CAL_EVERY=10*60000, CAL_BACK=62, CAL_AHEAD=120;
+let _cal=lsGet('_cal',null), _calState='', _calBusy=false, _calAt=td(), _calSel=td(), _calView=lsGet('_cal_view','');
 const calOn=()=>!!(_cal&&_cal.on);
 const calDay=(d,n)=>{ const x=new Date(d+'T12:00:00'); x.setDate(x.getDate()+n); return localDate(x); };
 const calTime=ms=>{ const x=new Date(ms),h=x.getHours(),m=x.getMinutes(); return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?'am':'pm'); };
@@ -4433,17 +4463,51 @@ function calStrip(){
     +ev.map(e=>`<div class="ce${!e.all&&e.b<now?' past':!e.all&&e.a<=now?' now':''}"><b>${calWhen(e,d)}</b><span>${esc(e.t)}</span>${e.join&&e.b>now?`<a href="${esc(e.join)}" target="_blank" rel="noopener">Join</a>`:''}</div>`).join('')
     +(calOn()&&!ev.length?`<div class="cn">Nothing booked today${nx?'. Next: '+esc(nx.t)+', '+new Date(nx.a).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' at '+calTime(nx.a):''}</div>`:'');
 }
+const calMon=d=>calDay(d,-((new Date(d+'T12:00:00').getDay()+6)%7));
+const calMonth=(d,k)=>{ const x=new Date(d.slice(0,8)+'01T12:00:00'); x.setMonth(x.getMonth()+k); return localDate(x); };
+let _calKey=null,_calCol={},_calMany={};   // each kind of event gets its own colour
+function calHue(t){
+  if(_calKey!==_cal){ _calKey=_cal; _calCol={}; _calMany={}; const k=x=>x.trim().toLowerCase(); (_cal?_cal.ev:[]).forEach(e=>{ _calMany[k(e.t)]=(_calMany[k(e.t)]||0)+1; }); Object.keys(_calMany).sort().forEach((x,i)=>{ _calCol[x]='k'+i%6; }); }
+  return _calCol[t.trim().toLowerCase()]||'k0';
+}
+const calDaily=t=>(calHue(t),_calMany[t.trim().toLowerCase()]>100);   // every-day things would bury the month view
+function calSet(v){ _calView=v; lsSet('_cal_view',v); _calAt=_calSel; drawCal(); }
+function calPick(d){ _calSel=d; if(_calView==='month'||(!_calView&&innerWidth<700)){ if(d.slice(0,7)!==_calAt.slice(0,7)) _calAt=d; } drawCal(); }
+function calHours(days,f){
+  const cols=days.map(d=>{ const o=new Date(d+'T00:00:00').getTime(), x=calEvents(d);
+    const timed=x.filter(e=>!e.all).map(e=>({e,s:Math.max(0,(e.a-o)/36e5),t:Math.min(24,(e.b-o)/36e5)})), lanes=[]; let grp=[],end=-1;
+    const close=()=>{ grp.forEach(q=>q.w=lanes.length); grp=[]; lanes.length=0; };
+    timed.forEach(q=>{ const t=Math.max(q.t,q.s+.6); if(q.s>=end) close(); let l=lanes.findIndex(z=>z<=q.s); if(l<0) l=lanes.length; lanes[l]=t; q.l=l; grp.push(q); end=Math.max(end,t); }); close();
+    return {d,all:x.filter(e=>e.all),timed,ts:calTasks(d)}; });
+  const lo=Math.max(0,Math.min(7,...cols.flatMap(c=>c.timed.map(q=>Math.floor(q.s))))), hi=Math.min(24,Math.max(23,...cols.flatMap(c=>c.timed.map(q=>Math.ceil(q.t))))), n=new Date(), now=n.getHours()+n.getMinutes()/60, H=hi-lo;
+  return `<div class="cg" style="--n:${days.length};--h:${H}"><div class="cgh"><i></i>${cols.map(c=>`<button class="${c.d===td()?'today':''}" aria-pressed="${c.d===_calSel}" onclick="calPick('${c.d}')">${f(c.d,{weekday:'short'})}<b>${+c.d.slice(8)}</b></button>`).join('')}</div>
+    <div class="cga"><i></i>${cols.map(c=>`<div onclick="calPick('${c.d}')">${c.all.map(e=>`<span class="cxb ${calHue(e.t)}">${esc(e.t)}</span>`).join('')}${c.ts.slice(0,4).map(t=>`<span class="ck${t.hard?' hard':''}">${esc(t.title)}</span>`).join('')}${c.ts.length>4?`<em>${c.ts.length-4} more</em>`:''}</div>`).join('')}</div>
+    <div class="cgb"><div class="cgt">${[...Array(H)].map((_,i)=>`<span style="top:calc(var(--r)*${i})">${i?((lo+i)%12||12)+(lo+i<12?'am':'pm'):''}</span>`).join('')}</div>${cols.map(c=>`<div class="cgc${c.d===td()?' today':''}" onclick="calPick('${c.d}')">${c.timed.map(q=>`<div class="cxb ${calHue(q.e.t)}${q.e.b<Date.now()?' past':''}" style="top:calc(var(--r)*${(q.s-lo).toFixed(3)});height:calc(var(--r)*${Math.max(q.t-q.s,.55).toFixed(3)} - 2px);left:${100/q.w*q.l}%;width:calc(${100/q.w}% - 3px)" title="${esc(q.e.t)}"><b>${esc(q.e.t)}</b>${q.t-q.s<.9?'':`<small>${calWhen(q.e,c.d)}</small>`}</div>`).join('')}${c.d===td()&&now>=lo&&now<hi?`<u style="top:calc(var(--r)*${(now-lo).toFixed(3)})"></u>`:''}</div>`).join('')}</div></div>`;
+}
+function calGrid(days,mo,f){
+  return `<div class="cm"><div class="cmh">${days.slice(0,7).map(d=>`<span>${f(d,{weekday:'short'})}</span>`).join('')}</div><div class="cmb">${days.map(d=>{ const x=[...calEvents(d).filter(e=>!calDaily(e.t)).map(e=>`<span class="cxb ${calHue(e.t)}">${e.all?'':`<i>${calTime(e.a)}</i> `}${esc(e.t)}</span>`),...calTasks(d).map(t=>`<span class="ck${t.hard?' hard':''}">${esc(t.title)}</span>`)], k=x.length>4?3:4;
+    return `<button class="${d.slice(0,7)!==mo?'out ':''}${d===td()?'today':''}" aria-pressed="${d===_calSel}" aria-label="${f(d,{weekday:'long',day:'numeric',month:'long'})}, ${x.length} item${x.length===1?'':'s'}" onclick="calPick('${d}')"><b>${+d.slice(8)}</b>${x.slice(0,k).join('')}${x.length>k?`<em>${x.length-k} more</em>`:''}</button>`; }).join('')}</div></div>`;
+}
+function calAgenda(d,f){
+  const ev=calEvents(d),ts=calTasks(d);
+  return `<div class="cd"><h3>${d===td()?'Today, ':''}${f(d,{weekday:'long',day:'numeric',month:'long'})}</h3><div class="cl">`
+    +ev.map(e=>`<div class="ce ${calHue(e.t)}"><b>${calWhen(e,d)}</b><span>${esc(e.t)}${e.loc?`<small>${esc(e.loc)}</small>`:''}</span>${e.join?`<a href="${esc(e.join)}" target="_blank" rel="noopener">Join</a>`:''}</div>`).join('')
+    +ts.map(t=>`<div class="ct2${t.hard?' hard':''}"><button data-id="${t.id}" aria-label="Mark done" onclick="completeTask(this.dataset.id);drawCal()"></button><span>${esc(t.title)}</span><button class="lk" data-id="${t.id}" aria-pressed="${!!t.hard}" onclick="setHard(this.dataset.id,${!t.hard})">${t.hard?'Must be done':'Can move'}</button></div>`).join('')
+    +(ev.length||ts.length?'':'<div class="cn">Nothing on</div>')+'</div></div>';
+}
 function drawCal(){
   const h=calStrip();
   ['pm-cal','d-cal'].forEach(i=>{ const el=document.getElementById(i); if(!el) return; el.hidden=!h; const b=el.querySelector('.cs'); if(b.innerHTML!==h) b.innerHTML=h; });
   const p=document.getElementById('cal-page'); if(!p||!document.getElementById('calendar').classList.contains('active')) return;
   if(document.activeElement&&document.activeElement.id==='cal-link') return;
-  const t0=new Date(td()+'T12:00:00'),mon=calDay(td(),-((t0.getDay()+6)%7)+_calWeek*7),days=[...Array(7)].map((_,i)=>calDay(mon,i)),nice=x=>new Date(x+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-  p.innerHTML=`<div class="ch"><h2>${nice(days[0])} to ${nice(days[6])}</h2><button onclick="_calWeek--;drawCal()" aria-label="Week before"${_calWeek<=-2?' disabled':''}>‹</button><button onclick="_calWeek=0;drawCal()"${_calWeek?'':' disabled'}>This week</button><button onclick="_calWeek++;drawCal()" aria-label="Week after"${_calWeek>=7?' disabled':''}>›</button></div>`
-    +days.map(d=>{ const ev=calEvents(d),ts=calTasks(d); return `<div class="cd${d===td()?' today':d<td()?' gone':''}"><div class="cw"><b>${new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short'})}</b><span>${nice(d)}</span></div><div class="cl">`
-      +ev.map(e=>`<div class="ce"><b>${calWhen(e,d)}</b><span>${esc(e.t)}${e.loc?`<small>${esc(e.loc)}</small>`:''}</span>${e.join?`<a href="${esc(e.join)}" target="_blank" rel="noopener">Join</a>`:''}</div>`).join('')
-      +ts.map(t=>`<div class="ct2${t.hard?' hard':''}"><button data-id="${t.id}" aria-label="Mark done" onclick="completeTask(this.dataset.id);drawCal()"></button><span>${esc(t.title)}</span><button class="lk" data-id="${t.id}" aria-pressed="${!!t.hard}" onclick="setHard(this.dataset.id,${!t.hard})">${t.hard?'Must be done':'Can move'}</button></div>`).join('')
-      +(ev.length||ts.length?'':'<div class="cn">Free</div>')+'</div></div>'; }).join('')
+  const small=innerWidth<700, v=_calView||(small?'month':'week'), m=v==='month';
+  const from=m?calMon(_calAt.slice(0,8)+'01'):small?_calAt:calMon(_calAt), n=m?42:small?3:7, days=[...Array(n)].map((_,i)=>calDay(from,i));
+  const f=(x,o)=>new Date(x+'T12:00:00').toLocaleDateString('en-GB',o), mid=m?_calAt:days[Math.floor(n/2)];
+  const step=k=>m?calMonth(_calAt,k):calDay(_calAt,k*n), okB=m?step(-1)>=calMonth(td(),-1):step(-1)>calDay(td(),-CAL_BACK+7), okF=step(1)<calDay(td(),CAL_AHEAD-31);
+  p.innerHTML=`<div class="ch"><h2>${f(mid,{month:'long',year:'numeric'})}</h2>
+      <div class="cv" role="group" aria-label="View"><button aria-pressed="${!m}" onclick="calSet('week')">${small?'3 days':'Week'}</button><button aria-pressed="${m}" onclick="calSet('month')">Month</button></div>
+      <button onclick="_calAt='${step(-1)}';drawCal()" aria-label="Back"${okB?'':' disabled'}>‹</button><button onclick="_calAt=_calSel=td();drawCal()">Today</button><button onclick="_calAt='${step(1)}';drawCal()" aria-label="Forward"${okF?'':' disabled'}>›</button></div>`
+    +(m?calGrid(days,_calAt.slice(0,7),f):calHours(days,f))+calAgenda(_calSel,f)
     +(calOn()?`<p class="cf">${_calState?CAL_SAY[_calState]||'':'Google Calendar updated '+calTime(_cal.at)}. To change something, do it in Google or tell Claude. <button onclick="calLoad()">Refresh</button> <button onclick="calDisconnect()">Disconnect</button></p>`
       :`<form class="cc" onsubmit="calConnect(event)"><h3>Connect Google Calendar</h3><p>Google Calendar on a computer: Settings, your calendar on the left, Integrate calendar, then copy <b>Secret address in iCal format</b>.</p><label for="cal-link">Paste it here</label><input id="cal-link" type="password" autocomplete="off" spellcheck="false"><button id="cal-go">Connect</button><p id="cal-msg" role="alert">${_calState&&_calState!=='setup'?CAL_SAY[_calState]||'':''}</p></form>`);
 }
