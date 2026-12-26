@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v20 -->
+<!-- v21 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -653,6 +653,28 @@ body.pm .cxb,body.pm .ck{font-size:15px}body.pm #cal-page .cmb button{min-height
 @media(max-width:699px){#cal-page .ch{flex-wrap:wrap}#cal-page h2{flex:0 0 100%;font-size:21px}#cal-page .cv{margin-right:auto}
 #cal-page .cmb button{min-height:58px;padding:5px 2px;flex-flow:row wrap;justify-content:center;align-content:flex-start;gap:3px}.cmb button>b{flex:0 0 1.9em;margin:0 30%}.cmb .cxb,.cmb .ck{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:var(--k,#8a8a8a);font-size:0}.cmb .ck.hard{background:#E0282E}.cmb em{display:none}
 #cal-page .ce{flex-wrap:wrap;gap:1px 10px}#cal-page .ce b{flex:0 0 100%;font-size:13px}}
+
+/* folders */
+#t-folders{display:flex;flex-wrap:wrap;gap:8px}#t-folders:not(:empty){margin-bottom:14px}
+.fbtn{display:flex;align-items:center;gap:14px;padding:13px 18px;border-radius:12px;border:1px solid rgba(224,40,46,.5);background:var(--bg2);color:var(--text);font-family:inherit;font-size:15px;cursor:pointer}.fbtn span{color:var(--text3);font-size:13px}
+.fw{max-width:820px;margin:0 auto;font-size:16px}.fw button{font-family:inherit;color:var(--text);background:none;border:0;cursor:pointer;font-size:1em}
+.fw button:focus-visible,.fw input:focus-visible,.fbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.fw .fback{color:var(--text2);padding:8px 0;margin-bottom:6px}
+.fh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.fh h2{font-size:1.75em;font-weight:800}.fh span{color:var(--text2);white-space:nowrap}
+.fbar{height:8px;border-radius:9px;background:var(--bg3);margin:12px 0 18px;overflow:hidden}.fbar i{display:block;height:100%;background:var(--red);border-radius:9px;transition:width .3s}
+.fw section{border:1px solid var(--border);border-radius:14px;background:var(--bg2);margin-bottom:10px;overflow:hidden}
+.fw .fs{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 18px;text-align:left}.fs b{font-size:1.06em}.fs span{color:var(--text3);font-size:.88em;white-space:nowrap}
+.fw section.done .fs b{color:var(--text3)}.fw section.done .fs span{color:var(--green)}
+.fl{padding:0 10px 12px}.fi{display:flex;align-items:stretch;border-top:1px solid var(--border)}
+.fw .fi button:first-child{flex:1;display:flex;align-items:center;gap:14px;padding:13px 8px;text-align:left;line-height:1.35;min-width:0}
+.fi i{flex:0 0 24px;height:24px;border:2px solid var(--border2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal}
+.fi.on i{background:var(--green);border-color:var(--green)}.fi.on i:after{content:'';width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.fi.on span{color:var(--text3);text-decoration:line-through}
+.fw .fx{color:var(--text3);padding:0 14px;font-size:1.3em;opacity:.55}.fw .fx:hover{opacity:1}
+.fl form{padding:10px 8px 0}.fl input{width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font:inherit;font-size:16px}
+body.pm .fw{font-size:20px;max-width:none}
+#pm-tabs .pm-fold{border:1px solid rgba(224,40,46,.55);border-radius:10px;padding:.4em .8em;background:none;color:var(--text);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}#pm-tabs .pm-fold span{color:var(--text3);font-weight:500;margin-left:.5em;font-size:.88em}
+#pm-tabs .pm-fold span{display:none}
 </style>
 </head>
 <body style="background:#0A0A0A !important;background-color:#0A0A0A !important">
@@ -1019,6 +1041,7 @@ body.pm .cxb,body.pm .ck{font-size:15px}body.pm #cal-page .cmb button{min-height
 <!-- TASKS -->
 <canvas id="confetti-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;display:none"></canvas>
 <div id="calendar" class="page"><div id="cal-page"></div></div>
+<div id="folder" class="page"></div>
 <div id="todo" class="page">
 
   <!-- Mobile section jump -->
@@ -1026,6 +1049,7 @@ body.pm .cxb,body.pm .ck{font-size:15px}body.pm #cal-page .cmb button{min-height
     <select id="mob-col-jump" onchange="mobJump(this.value)"></select>
   </div>
 
+  <div id="t-folders"></div>
   <!-- Search bar -->
   <div class="task-bar">
     <input id="t-search" placeholder="Search tasks..." oninput="renderTasks()">
@@ -2265,6 +2289,7 @@ function buildCol(colDef, groupId){
 // ── Main render ──
 function renderTasks(){
   const board = document.getElementById('task-board'); if(!board) return;
+  if(window._calReady) setTimeout(drawFolder,0);
   applyCols();
 
   let html = '';
@@ -3246,7 +3271,7 @@ function renderDashboard(){
   renderDashboardPrayer();
   render75Hard();
   pmQueue();
-  if(window._calReady) drawCal();
+  if(window._calReady){ drawCal(); drawFolder(); }
 }
 
 // ── Reflect ──
@@ -4202,7 +4227,7 @@ const order = ['slp','cb','h2h','personal','execution'];
 let grp = lsGet('_pm_grp', 'slp');
 function drawPipe(){
   const g = COL_GROUPS.find(x => x.id === grp) || COL_GROUPS[1], b = $('pm-board'), d = td();
-  set('pm-tabs', '<b>Pipeline</b><button class="pm-link" id="pm-more"></button>'+order.map(id => { const x = COL_GROUPS.find(y => y.id === id), n = x.cols.filter(c => !c.isDone).reduce((a,c) => a+tasksInCol(c.id).length, 0);
+  set('pm-tabs', '<b>Pipeline</b>'+folderBtns('pm-fold')+'<button class="pm-link" id="pm-more"></button>'+order.map(id => { const x = COL_GROUPS.find(y => y.id === id), n = x.cols.filter(c => !c.isDone).reduce((a,c) => a+tasksInCol(c.id).length, 0);
     return `<button class="pm-tab${id===g.id?' sel':''}" data-g="${id}" style="--c:${x.color}">${NAMES[id]}<small>${n}</small></button>`; }).join(''));
   const main = [/_(asap|priority)$/, /_week$/, /_prog$/, /_waiting$/, /_done$/].map(x => g.cols.find(c => x.test(c.id))).filter(Boolean);
   const front = main.length > 2 ? main : g.cols, rest = g.cols.filter(c => !front.includes(c));
@@ -4218,7 +4243,7 @@ function drawPipe(){
   drawMore();
 }
 $('pm-board').addEventListener('scroll', () => { const n = $('pm-more'); if(n && n._h) drawMore(); });
-function drawMore(){ const b = $('pm-board'), k = b.children.length - +getComputedStyle(b).getPropertyValue('--n'); set('pm-more', k > 0 ? (b.scrollLeft > 40 ? '‹ Main columns' : k+' more column'+(k>1?'s':'')+' ›') : ''); }
+function drawMore(){ const b = $('pm-board'), k = b.children.length - +getComputedStyle(b).getPropertyValue('--n'); set('pm-more', k > 0 ? (b.scrollLeft > 40 ? '‹ Main' : 'More ›') : ''); }
 // dragging near either edge slides the row along
 $('pm-board').addEventListener('dragover', e => { const b = $('pm-board'), r = b.getBoundingClientRect(), z = r.width*.1; if(e.clientX < r.left+z) b.scrollLeft -= 26; else if(e.clientX > r.right-z) b.scrollLeft += 26; });
 $('pm-tabs').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if(b){ grp = b.dataset.g; lsSet('_pm_grp', grp); $('pm-board').scrollLeft = 0; drawPipe(); }
@@ -4514,7 +4539,35 @@ function drawCal(){
 setTimeout(calLoad,1500);
 setInterval(()=>{ if(!document.hidden&&_cal&&_cal.on&&Date.now()-_cal.at>=CAL_EVERY) calLoad(); drawCal(); },60000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&_cal&&_cal.on&&Date.now()-_cal.at>60000) calLoad(); });
-window._calReady=true; drawCal();
+
+// ── Folders: a set of normal tasks (same folder name) shown as one checklist ──
+// Nothing is copied. A step ticked here is the same step on the card, so both always agree.
+let _folder=null,_fopen={};
+function folderTasks(n){ return Object.values(T.tasks).filter(t=>t.folder===n).sort((a,b)=>(a.fo||0)-(b.fo||0)); }
+function folderNames(){ return [...new Set(Object.values(T.tasks).filter(t=>t.folder).map(t=>t.folder))].sort(); }
+function folderCount(ts){ let d=0,n=0; ts.forEach(t=>{ const s=t.subtasks||[],k=Math.max(1,s.length); n+=k; d+=taskDone(t)?k:s.filter(x=>x.done).length; }); return [d,n]; }
+function folderBtns(cls){ return folderNames().map(n=>{ const [d,k]=folderCount(folderTasks(n)); return `<button class="${cls}" data-f="${esc(n)}" onclick="openFolder(this.dataset.f)"><b>${esc(n)}</b><span>${d} of ${k}</span></button>`; }).join(''); }
+function openFolder(n){ _folder=n; _fopen={}; const b=[...document.querySelectorAll('.nb')].find(x=>x.textContent.trim()==='Tasks'); showPage('folder',b); window.scrollTo(0,0); drawFolder(); }
+function closeFolder(){ const pm=document.body.classList.contains('pm'),b=[...document.querySelectorAll('.nb')]; pm?b[0].click():b.find(x=>x.textContent.trim()==='Tasks').click(); }
+function folderTick(id,sid){
+  const t=T.tasks[id]; if(!t) return;
+  if(!sid){ taskDone(t)?restoreTask(id):completeTask(id); return; }
+  if(taskDone(t)){ t.subtasks.forEach(s=>{ s.done=s.id!==sid; }); restoreTask(id); }
+  else tickSub(id,sid);
+}
+function folderAdd(ev,id){ ev.preventDefault(); const i=ev.target.querySelector('input'),t=T.tasks[id],v=i.value.trim(); if(!t||!v) return; i.value='';
+  if(taskDone(t)){ t.subtasks.forEach(s=>{ s.done=true; }); t.doneAt=null; t.colId=getCol(t.prevCol)?t.prevCol:'today'; }
+  t.subtasks.push({id:newTaskId(),title:v,done:false,scheduledTo:null}); saveTasks(); renderTasks(); renderDashboard(); const f=document.querySelector(`#folder form[data-id="${id}"] input`); if(f) f.focus(); }
+function folderDrop(id,sid){ const t=T.tasks[id],s=t&&t.subtasks.find(x=>x.id===sid); if(!s||!confirm('Remove "'+s.title+'"?')) return; t.subtasks=t.subtasks.filter(x=>x.id!==sid); saveTasks(); renderTasks(); renderDashboard(); }
+function drawFolder(){
+  const bar=document.getElementById('t-folders'); if(bar) bar.innerHTML=folderBtns('fbtn');
+  const el=document.getElementById('folder'); if(!el||!el.classList.contains('active')||!_folder) return;
+  const typing=document.activeElement&&el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'&&document.activeElement.type==='text'&&document.activeElement.value; if(typing) return;
+  const ts=folderTasks(_folder),[d,n]=folderCount(ts),next=ts.find(t=>!taskDone(t));
+  el.innerHTML=`<div class="fw"><button class="fback" onclick="closeFolder()">‹ Back</button><div class="fh"><h2>${esc(_folder)}</h2><span>${d} of ${n} done</span></div><div class="fbar"><i style="width:${n?d/n*100:0}%"></i></div>`
+    +ts.map(t=>{ const [a,b]=folderCount([t]),done=taskDone(t),open=t.id in _fopen?_fopen[t.id]:t===next; return `<section class="${done?'done':''}"><button class="fs" aria-expanded="${open}" data-id="${t.id}" onclick="_fopen[this.dataset.id]=${!open};drawFolder()"><b>${esc(t.title)}</b><span>${done?'Done':a+' of '+b}</span></button>${open?`<div class="fl">${(t.subtasks||[]).map(s=>{ const on=done||s.done; return `<div class="fi${on?' on':''}"><button role="checkbox" aria-checked="${on}" data-t="${t.id}" data-s="${s.id}" onclick="folderTick(this.dataset.t,this.dataset.s)"><i></i><span>${esc(s.title)}</span></button><button class="fx" aria-label="Remove step" data-t="${t.id}" data-s="${s.id}" onclick="folderDrop(this.dataset.t,this.dataset.s)">×</button></div>`; }).join('')||`<div class="fi${done?' on':''}"><button role="checkbox" aria-checked="${done}" data-t="${t.id}" onclick="folderTick(this.dataset.t)"><i></i><span>Mark as done</span></button></div>`}<form data-id="${t.id}" onsubmit="folderAdd(event,this.dataset.id)"><input type="text" placeholder="Add a step" aria-label="Add a step"></form></div>`:''}</section>`; }).join('')+'</div>';
+}
+window._calReady=true; drawCal(); drawFolder();
 </script>
 </body>
 </html>
